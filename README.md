@@ -235,12 +235,13 @@ repeats the contract checks against a running server (18 checks).
 
 ## Honest gaps
 
-- **Real-provider paths are untested without keys** (no keys in this
-  environment): OpenAI/Groq/Gemini adapters follow the OpenAI wire
-  format and degrade to mocks when unconfigured, but live behaviour
-  (rate-limit shapes, streaming quirks) is verified only after keys
-  are set on the deployment — run `verify_live.py` against the live
-  URL, which exercises exactly those paths.
+- **Real providers verified live**: Groq (`openai/gpt-oss-20b`) and
+  Gemini (`gemini-3.5-flash-lite`) answer in production; model names
+  were validated against the providers' current catalogues (the
+  original `llama-3.x` / `gemini-2.0-flash` names are retired).
+  `verify_live.py` passes 18/18 against the live URL. The OpenAI
+  adapter follows the same wire format but is unconfigured on the
+  deployment (no key); unconfigured providers degrade to mocks.
 - **Docker Compose is config-validated, not boot-tested** (no Docker
   daemon in the build environment): YAML parses, the pgvector init
   script and healthchecks are wired, and the pgvector backend is
