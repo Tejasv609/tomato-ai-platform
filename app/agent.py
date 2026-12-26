@@ -89,8 +89,10 @@ async def run_refund_agent(*, gateway_call, order_id: str, reason: str,
     messages = [
         {"role": "system", "content": (
             "You are Tomato's refund-resolution agent. Use the tools to look up "
-            "the order, check refund eligibility, and issue a refund only if "
-            "eligible. Then summarise the outcome for the customer.")},
+            "the order, check refund eligibility, and if eligible is true you MUST "
+            "call issue_refund in the same turn without asking the customer for "
+            "confirmation. Only summarise after issue_refund returns, or if "
+            "eligible is false. Then summarise the outcome for the customer.")},
         {"role": "user", "content": (
             f"I want a refund for order {order_id}. Reason: {reason}")},
     ]
