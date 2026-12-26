@@ -50,9 +50,9 @@ settings = Settings()
 MODEL_PRICES_USD_PER_1K = {
     "gpt-4o-mini": (0.00015, 0.0006),
     "gpt-4o": (0.0025, 0.01),
-    "llama-3.3-70b-versatile": (0.00059, 0.00079),
-    "llama-3.1-8b-instant": (0.00005, 0.00008),
-    "gemini-2.0-flash": (0.0001, 0.0004),
+    "openai/gpt-oss-120b": (0.00059, 0.00079),
+    "openai/gpt-oss-20b": (0.00005, 0.00008),
+    "gemini-3.8-flash": (0.0001, 0.0004),
     "tomato-mock-1": (0.0001, 0.0002),
     "tomato-mock-2": (0.0003, 0.0006),
 }
@@ -62,9 +62,9 @@ MODEL_PRICES_USD_PER_1K = {
 MODEL_META = {
     "gpt-4o-mini": {"provider": "openai", "quality": 8.0, "latency_ms": 600},
     "gpt-4o": {"provider": "openai", "quality": 9.5, "latency_ms": 1200},
-    "llama-3.3-70b-versatile": {"provider": "groq", "quality": 8.5, "latency_ms": 350},
-    "llama-3.1-8b-instant": {"provider": "groq", "quality": 6.5, "latency_ms": 150},
-    "gemini-2.0-flash": {"provider": "gemini", "quality": 8.0, "latency_ms": 500},
+    "openai/gpt-oss-120b": {"provider": "groq", "quality": 8.5, "latency_ms": 350},
+    "openai/gpt-oss-20b": {"provider": "groq", "quality": 6.5, "latency_ms": 150},
+    "gemini-3.8-flash": {"provider": "gemini", "quality": 8.0, "latency_ms": 500},
     "tomato-mock-1": {"provider": "mock", "quality": 5.0, "latency_ms": 5},
     "tomato-mock-2": {"provider": "mock2", "quality": 6.0, "latency_ms": 8},
 }
@@ -72,8 +72,8 @@ MODEL_META = {
 # Default model per provider (used when policy routing picks a provider).
 PROVIDER_DEFAULT_MODEL = {
     "openai": "gpt-4o-mini",
-    "groq": "llama-3.1-8b-instant",
-    "gemini": "gemini-2.0-flash",
+    "groq": "openai/gpt-oss-20b",
+    "gemini": "gemini-3.8-flash",
     "mock": "tomato-mock-1",
     "mock2": "tomato-mock-2",
 }
