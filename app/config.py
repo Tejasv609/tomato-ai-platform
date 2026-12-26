@@ -52,7 +52,7 @@ MODEL_PRICES_USD_PER_1K = {
     "gpt-4o": (0.0025, 0.01),
     "openai/gpt-oss-120b": (0.00059, 0.00079),
     "openai/gpt-oss-20b": (0.00005, 0.00008),
-    "gemini-3.8-flash": (0.0001, 0.0004),
+    "gemini-3.5-flash-lite": (0.0001, 0.0004),
     "tomato-mock-1": (0.0001, 0.0002),
     "tomato-mock-2": (0.0003, 0.0006),
 }
@@ -64,7 +64,7 @@ MODEL_META = {
     "gpt-4o": {"provider": "openai", "quality": 9.5, "latency_ms": 1200},
     "openai/gpt-oss-120b": {"provider": "groq", "quality": 8.5, "latency_ms": 350},
     "openai/gpt-oss-20b": {"provider": "groq", "quality": 6.5, "latency_ms": 150},
-    "gemini-3.8-flash": {"provider": "gemini", "quality": 8.0, "latency_ms": 500},
+    "gemini-3.5-flash-lite": {"provider": "gemini", "quality": 8.0, "latency_ms": 500},
     "tomato-mock-1": {"provider": "mock", "quality": 5.0, "latency_ms": 5},
     "tomato-mock-2": {"provider": "mock2", "quality": 6.0, "latency_ms": 8},
 }
@@ -73,7 +73,7 @@ MODEL_META = {
 PROVIDER_DEFAULT_MODEL = {
     "openai": "gpt-4o-mini",
     "groq": "openai/gpt-oss-20b",
-    "gemini": "gemini-3.8-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "mock": "tomato-mock-1",
     "mock2": "tomato-mock-2",
 }
