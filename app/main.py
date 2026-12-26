@@ -527,7 +527,29 @@ def create_app() -> FastAPI:
         return result
 
     @app.get("/")
-    async def root():
+    async def root(request: Request):
+        if "text/html" in request.headers.get("accept", ""):
+            return HTMLResponse(
+                "<!doctype html><html><head><title>Tomato AI Platform</title>"
+                "<style>body{font-family:system-ui,sans-serif;max-width:720px;"
+                "margin:48px auto;padding:0 20px;line-height:1.55}"
+                "a{color:#c0392b}</style></head><body>"
+                "<h1>Tomato AI Platform</h1>"
+                "<p>The OpenAI-compatible LLM gateway 40 teams ship on: policy "
+                "routing across Groq and Gemini with fallbacks, retries and a "
+                "circuit breaker, per-team budgets and rate limits, a per-team "
+                "semantic cache, PII guardrails (incl. Hindi), a prompt registry "
+                "with evals, async tracing, shadow traffic, A/B routing, an MCP "
+                "server, and a refund-resolution agent running through the "
+                "gateway.</p><ul>"
+                "<li><a href='/dashboard'>Admin dashboard</a> — p50/p95 latency, "
+                "error rate, spend by team, traces</li>"
+                "<li><a href='/docs'>API docs</a> — POST /v1/chat/completions, "
+                "eval hooks, prompt registry, agent</li>"
+                "<li><a href='/healthz'>Health</a></li></ul>"
+                "<p>Test access: <code>POST /api/eval/team</code> returns an API "
+                "key; <code>GET /api/eval/providers</code> lists providers.</p>"
+                "</body></html>")
         return {"service": "Tomato AI Platform",
                 "description": "OpenAI-compatible LLM gateway: routing, fallbacks, "
                                "budgets, semantic cache, guardrails, prompt registry, "
