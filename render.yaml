@@ -1,0 +1,36 @@
+# Render Blueprint — free-tier deployment for the Tomato gateway.
+# Free web service: spins down after ~15 min idle (cold start ~30-60 s).
+# See DEPLOY.md for the full walkthrough and keep-warm tips.
+services:
+  - type: web
+    name: tomato-ai-platform
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: ENABLE_EVAL_HOOKS
+        value: "1"
+      # Provider keys: set these in the Render dashboard (sync: false
+      # means Render prompts for them and never stores them in git).
+      # At least two real providers should be configured for the live
+      # evaluation; the gateway degrades to mock providers without them.
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Database: leave unset for zero-setup SQLite on the (ephemeral)
+      # free-tier disk, or set a free Postgres URL (e.g. Neon free tier,
+      # which supports pgvector) to get the pgvector semantic-cache
+      # backend and persistence across restarts.
+      - key: DATABASE_URL
+        sync: false
+      - key: CACHE_BACKEND
+        value: auto
+      - key: USD_INR_RATE
+        value: "84.0"

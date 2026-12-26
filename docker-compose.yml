@@ -1,0 +1,72 @@
+# Tomato AI Platform — multi-service topology.
+# gateway (data plane + control plane + dashboard), trace worker, eval
+# runner (on-demand profile), Postgres (control plane + traces; pgvector
+# image — the semantic cache stores vectors in Postgres via
+# PgVectorBackend when DATABASE_URL is Postgres, CACHE_BACKEND=auto),
+# Redis (RPM windows + trace stream).
+services:
+  gateway:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://tomato:tomato@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_EVAL_HOOKS: "${ENABLE_EVAL_HOOKS:-0}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      USD_INR_RATE: "${USD_INR_RATE:-84.0}"
+      CACHE_BACKEND: "${CACHE_BACKEND:-auto}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  trace-worker:
+    build: .
+    command: ["python", "-m", "app.worker"]
+    environment:
+      DATABASE_URL: postgresql://tomato:tomato@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+
+  eval-runner:
+    build: .
+    profiles: ["jobs"]
+    command: ["python", "-m", "app.eval_runner", "--prompt", "support-reply",
+              "--dataset", "support-golden"]
+    environment:
+      DATABASE_URL: postgresql://tomato:tomato@postgres:5432/tomato
+      REDIS_URL: redis://redis:6379/0
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: tomato
+      POSTGRES_PASSWORD: tomato
+      POSTGRES_DB: tomato
+    volumes:
+      - tomato_pg:/var/lib/postgresql/data
+      # Creates the pgvector extension on first boot; the gateway also
+      # creates it lazily (idempotent), so existing volumes still work.
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tomato -d tomato"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  tomato_pg:
