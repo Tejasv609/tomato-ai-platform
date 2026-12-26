@@ -255,3 +255,39 @@ repeats the contract checks against a running server (18 checks).
 - **pgvector index**: the cache table ships without an ANN index
   (dimension-less column; see the cache section) — right for this
   scale, revisit when one embedding dimension is pinned.
+
+## Test logins / test access
+
+No login is needed to evaluate the live deployment. With
+`ENABLE_EVAL_HOOKS=1` (set on the live link):
+
+- `POST /api/eval/team` with optional `{"rpm", "budget_inr", "blocked_topics"}`
+  returns `{"api_key"}` — use it as `Authorization: Bearer <api_key>`.
+- `GET /api/eval/providers` lists configured providers.
+- Dashboard: `/dashboard` (no auth). API docs: `/docs`.
+
+## Feature status
+
+| Requirement | Status |
+|---|---|
+| M1 Gateway: streaming, tool calls, ≥2 providers, per-team keys | Done — Groq + Gemini live, OpenAI optional, 2 mocks |
+| M2 Routing policies, fallback, retries, circuit breaker, chaos header | Done |
+| M3 Per-team token/₹ budgets, per-key RPM, 429s | Done |
+| M4 Semantic cache: threshold, TTL, per-team isolation, hit rate | Done (in-process / pgvector) |
+| M5 Guardrails: PII redaction, blocked topics, JSON-schema repair | Done |
+| M6 Prompt registry + evals, promote without deploy | Done |
+| M7 Async tracing + dashboard (p50/p95, errors, spend by team) | Done |
+| M8 Refund agent through the gateway on mock orders | Done |
+| G1 Admin UI / G2 load test / G3 shadow traffic | Done |
+| Bonus: MCP server, A/B routing, Hindi PII | Done |
+
+## AI usage log
+
+Built with AI coding assistance (Muse) under my direction: I specified
+the architecture and requirement mapping, reviewed the generated code
+module by module, and verified behaviour with the test suite
+(`tests/`, 38 tests) and `verify_live.py` (18 end-to-end checks run
+against the live deployment). Provider model names and timeouts were
+validated against the real Groq/Gemini APIs. I can explain every module:
+hot path, circuit breaker, cache safeguards and 10x failure modes are
+documented above and in ARCHITECTURE.md.
