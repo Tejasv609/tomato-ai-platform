@@ -155,7 +155,7 @@ def main():
     previews = " ".join(t.get("preview", "") for t in metrics.get("recent_traces", []))
     raws = ("9876543210", "tejasv.test@example.com", "1234 5678 9012", "ABCDE1234F")
     ok = status == 200 and all(r not in content and r not in previews for r in raws)
-    if has_mock:  # mock echoes its input, so redaction markers must be visible
+    if str(data.get("model","")).startswith("tomato-mock"):  # mock echoes input; markers must show
         ok = ok and "[REDACTED:PHONE]" in content and "[REDACTED:PAN]" in content
     record("PII redaction (EN) before provider + traces", ok, f"status={status}")
 
@@ -166,7 +166,7 @@ def main():
     previews = " ".join(t.get("preview", "") for t in metrics.get("recent_traces", []))
     ok = (status == 200 and "९८७६५४३२१०" not in content and "१२३४" not in content
           and "९८७६५४३२१०" not in previews and "१२३४" not in previews)
-    if has_mock:
+    if str(data.get("model","")).startswith("tomato-mock"):
         ok = ok and "[REDACTED:PHONE]" in content and "[REDACTED:AADHAAR]" in content
     record("PII redaction (Hindi/Devanagari)", ok, f"status={status}")
 
