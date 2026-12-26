@@ -526,6 +526,16 @@ def create_app() -> FastAPI:
         await trace_queue.drain_once()
         return result
 
+    @app.get("/")
+    async def root():
+        return {"service": "Tomato AI Platform",
+                "description": "OpenAI-compatible LLM gateway: routing, fallbacks, "
+                               "budgets, semantic cache, guardrails, prompt registry, "
+                               "evals, tracing, refund agent.",
+                "docs": "/docs", "dashboard": "/dashboard", "health": "/healthz",
+                "chat_completions": "POST /v1/chat/completions",
+                "providers": available_provider_names(providers)}
+
     @app.get("/healthz")
     async def healthz():
         return {"status": "ok", "providers": available_provider_names(providers),
